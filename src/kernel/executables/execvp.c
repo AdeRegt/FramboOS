@@ -19,15 +19,14 @@ int execvp (const char *file, char *const argv[]){
     }
     define_linear_memory_block(g,0);
 
-    // printk("execvp: xx ");
-    // for(int i = 0; i < 16; i++){
-    //     printk("%x ",((char*)g+i)[0]);
-    // }
-    // printk("\n\n");
-    // for(;;);
-    printk("File loaded at: %x\n", g);
-
     Elf64_Ehdr *elfheader = (Elf64_Ehdr*) g;
+    if(!(elfheader->e_ident[EI_MAG0]==ELFMAG0&&elfheader->e_ident[EI_MAG1]==ELFMAG1&&elfheader->e_ident[EI_MAG2]==ELFMAG2&&elfheader->e_ident[EI_MAG3]==ELFMAG3)){
+        
+        void runbasic(char* code,char* path);
+        runbasic(g,(char*)file);
+        return 2;
+    }
+    printk("File loaded at: %x\n", g);
     
     printk("ELF e_type: %d (expect 2)\n", elfheader->e_type);
     if(elfheader->e_type!=2){
