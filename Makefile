@@ -13,6 +13,7 @@ image: all
 	mcopy -i framboos.img@@1M vfsroot/kernel64.sys ::kernel64.sys
 	mcopy -i framboos.img@@1M vfsroot/shell.bin ::shell.bin
 	mcopy -i framboos.img@@1M vfsroot/fasm.bin ::fasm.bin
+	mcopy -i framboos.img@@1M vfsroot/hello.bas ::hello.bas
 
 copy_to_sector: 
 	cp -r vfsroot/* $(COPYTO)

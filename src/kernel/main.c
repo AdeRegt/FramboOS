@@ -9,7 +9,7 @@ void kernel_loop(){
     beeldscherm_leeg();
     printk("Het bestandssysteem is gesignaleerd!\nBestanden: %s \n",directory());
     char *eargs[] = {0};
-    execvp("FASM.BIN",eargs);
+    execvp("HELLO.BAS",eargs);
     while(1);
 }
 
