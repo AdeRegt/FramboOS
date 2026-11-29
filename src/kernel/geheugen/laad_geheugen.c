@@ -11,10 +11,7 @@ void laad_geheugen(BootInfo *meme)
     for(uint64_t offset = 0; offset < memory_info->mMapSize; offset += memory_info->mMapDescSize)
     {
         MemoryDescriptor *desc = (MemoryDescriptor *)((uint64_t)memory_info->mMap + offset);
-        if(desc->VirtualStart!=desc->PhysicalStart&&desc->VirtualStart){
-            printk("Fout: Niet-identity mapping gevonden in memory map! PhysicalStart: %lx, VirtualStart: %lx\n", desc->PhysicalStart, desc->VirtualStart);
-            for(;;);
-        }
+        
         desc->VirtualStart = desc->PhysicalStart; // Identity mapping instellen
         if(desc->Type == MEMORY_TYPE_CONVENTIONAL_MEMORY && desc->PhysicalStart >= (uint64_t)_KernelEnd)
         {
