@@ -242,6 +242,7 @@ void map_memory(void* pml4mem, void *virtualmemory,void* physicalmemory,uint8_t 
 void define_linear_user_memory_block(void *address);
 void define_linear_memory_block(void *address,uint8_t with_cache);
 void define_page_memory_range_from_memory_descriptor(MemoryDescriptor *desc);
+void define_page_memory_range(uint64_t physical_start, uint64_t number_of_pages);
 void* alloc_page();
 void *memset(void *s, char val, uint64_t count);
 MemoryDescriptor* geheugenblok_van_address(uint64_t address);

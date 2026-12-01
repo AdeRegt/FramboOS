@@ -11,8 +11,14 @@ void laad_geheugen(BootInfo *meme)
     for(uint64_t offset = 0; offset < memory_info->mMapSize; offset += memory_info->mMapDescSize)
     {
         MemoryDescriptor *desc = (MemoryDescriptor *)((uint64_t)memory_info->mMap + offset);
-        
+
         desc->VirtualStart = desc->PhysicalStart; // Identity mapping instellen
+        if(desc->Type == MEMORY_TYPE_BOOT_SERVICES_CODE || desc->Type == MEMORY_TYPE_BOOT_SERVICES_DATA)
+        {
+            // Na ExitBootServices mag het OS al het boot-services-geheugen
+            // vrij gebruiken; de firmware houdt zich er niet meer aan
+            desc->Type = MEMORY_TYPE_CONVENTIONAL_MEMORY;
+        }
         if(desc->Type == MEMORY_TYPE_CONVENTIONAL_MEMORY && desc->PhysicalStart >= (uint64_t)_KernelEnd)
         {
             if(allocatie_geheugen_blok == NULL && desc->NumberOfPages >= MEMORY_MIN_SIZE_FOR_ALLOCATION)
@@ -41,6 +47,12 @@ void laad_geheugen(BootInfo *meme)
     {
         printk("Niet genoeg geheugen gevonden voor kernel\n");for(;;);
     }
+    #ifdef ENABLE_PAGING
+    // Snapshot van de originele grenzen van het paging blok, vóórdat
+    // alloc_page() er pagina's uit verbruikt (die muteren de descriptor)
+    uint64_t paging_blok_start = paging_geheugen_blok->PhysicalStart;
+    uint64_t paging_blok_paginas = paging_geheugen_blok->NumberOfPages;
+    #endif
     printk("De kernel begint op %lx en eindigd op %lx en beslaat dus %lx \n",_KernelStart, _KernelEnd, (_KernelEnd - _KernelStart));
     
     #ifdef ENABLE_GDT 
@@ -84,23 +96,27 @@ void laad_geheugen(BootInfo *meme)
 
     #ifdef ENABLE_PAGING
     master_page_table = alloc_page();
-    //en nu de precieze mapping volgens de memory descriptors
+    //en nu de precieze mapping volgens de memory descriptors:
+    //alles wat bruikbaar is, behalve reserved, unusable en MMIO
+    //(MMIO zoals de LAPIC wordt hieronder expliciet gemapt)
     for(uint64_t offset = 0; offset < memory_info->mMapSize; offset += memory_info->mMapDescSize)
     {
         MemoryDescriptor *desc = (MemoryDescriptor *)((uint64_t)memory_info->mMap + offset);
-        if(desc->Type == MEMORY_TYPE_BOOT_SERVICES_CODE || desc->Type == MEMORY_TYPE_BOOT_SERVICES_DATA || desc->Type == MEMORY_TYPE_ACPI_RECLAIM_MEMORY || desc->Type == MEMORY_TYPE_ACPI_MEMORY_NVS){
+        if(desc->Type != MEMORY_TYPE_RESERVED && desc->Type != MEMORY_TYPE_UNUSABLE_MEMORY && desc->Type != MEMORY_TYPE_MEMORY_MAPPED_IO && desc->Type != MEMORY_TYPE_MEMORY_MAPPED_IO_PORT_SPACE){
             define_page_memory_range_from_memory_descriptor(desc);
         }
     }
-    for(uint64_t valve = 0 ; valve < (0xFFFFF000/PAGE_GAP_SIZE) ; valve++){
-        define_linear_memory_block((void*)(valve*PAGE_GAP_SIZE),0);
-    }
+    // Het paging blok via de snapshot mappen: de descriptor zelf is al
+    // gemuteerd door de alloc_page() aanroepen hierboven
+    define_page_memory_range(paging_blok_start, paging_blok_paginas);
     define_page_memory_range_from_memory_descriptor(allocatie_geheugen_blok);
-    define_page_memory_range_from_memory_descriptor(paging_geheugen_blok);
     define_page_memory_range_from_memory_descriptor(kernel_geheugen_blok);
-    map_memory(master_page_table, (void*)meme->graphics_info->BaseAddress, (void*)meme->graphics_info->BaseAddress,0,0);
-    for(int i = 0 ; i < 15 ; i++){
-        map_memory(master_page_table, (void*)((uint64_t)meme->graphics_info->BaseAddress + (i*PAGE_GAP_SIZE)), (void*)((uint64_t)meme->graphics_info->BaseAddress + (i*PAGE_GAP_SIZE)),0,0);
+    // LAPIC MMIO: zit niet als bruikbaar geheugen in de memory map,
+    // cache-disabled mappen anders werkt de APIC onbetrouwbaar
+    define_linear_memory_block((void*)LAPIC_BASE, 1);
+    // Framebuffer: cache-disabled mappen (WB op video geheugen is traag/corrupt)
+    for(int i = 0 ; i < 16 ; i++){
+        map_memory(master_page_table, (void*)((uint64_t)meme->graphics_info->BaseAddress + (i*PAGE_GAP_SIZE)), (void*)((uint64_t)meme->graphics_info->BaseAddress + (i*PAGE_GAP_SIZE)),0,1);
     }
     asm volatile ("mov %0, %%cr3" : : "r" (master_page_table));
     #else 
