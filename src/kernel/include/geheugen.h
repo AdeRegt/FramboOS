@@ -256,6 +256,7 @@ void outportl(uint16_t port, uint32_t value);
 uint32_t inportl(uint16_t port);
 void acknowledge_interrupt();
 void sleep(uint32_t timer);
+void powernap(int z);
 void cpuid(uint32_t eax, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d);
 uint64_t read_msr(uint32_t msr);
 uint8_t check_apic();

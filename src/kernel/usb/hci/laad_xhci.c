@@ -128,6 +128,13 @@ void laad_xhci(pci_class* xhci_device)
     {
         define_linear_memory_block((void*)(uintptr_t)((uintptr_t)session->base_xhci_address + (*(volatile uint8_t*)((uintptr_t)session->base_xhci_address + 0x00)) + 0x400 + (0x10 * (pid))),1);
     }
+
+    // Initiele discovery via PORTSC: de firmware liet mogelijk pending
+    // change-bits achter die nooit als event in de ring komen; deze scan
+    // neemt die apparaten over en verbruikt de stale bits. Hierna is de
+    // event ring de enige bron voor nieuwe poortveranderingen (hotplug).
+    xhci_custom_check(session);
+    printk("XHCI init-scan klaar: %d apparaatsplaatsen in gebruik \n", session->max_ports);
     
     #ifdef XHCI_XHCI_TREAD
     if(xhci_session_count==1){

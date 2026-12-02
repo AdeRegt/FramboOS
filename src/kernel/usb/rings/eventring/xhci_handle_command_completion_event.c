@@ -19,6 +19,14 @@ void xhci_handle_command_completion_event(XHCIControllerSession *session, Comman
     //
     // Hier komt de command completion event handling code
     //
+    if(thisdevice == NULL)
+    {
+        // Geen apparaat dat op deze completion wacht; zonder deze guard
+        // volgt hier een NULL-deref. Diagnostiek: pointer + code printen.
+        printk("XHCI CCE: completion-event zonder wachtend device (TRB-ptr laag %x, code %d, slot %d) \n",
+            cc_event->DataBufferPointerLo, cc_event->CompletionCode, cc_event->SlotID);
+        return;
+    }
     thisdevice->slot_id = cc_event->SlotID;
     if(cc_event->CompletionCode == 1){ // Succes
         switch(old_trb_type){

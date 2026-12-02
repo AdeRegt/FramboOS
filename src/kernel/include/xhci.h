@@ -213,6 +213,15 @@
 #define SCSI_INQUIRY_LENGTH 36 
 #define SCSI_READ 0x28 
 #define SCSI_SECTOR_SIZE 512
+#define XHCI_TIMEOUT 40
+
+// RW1C-statusbits in PORTSC (schrijf 1 om te wissen):
+// CSC(17), PEC(18), WRC(19), OCC(20), PRC(21), PLC(22), CEC(23)
+#define XHCI_PORTSC_CHANGE_BITS ((1 << 17) | (1 << 18) | (1 << 19) | (1 << 20) | (1 << 21) | (1 << 22) | (1 << 23))
+// LWS (bit 16) is een schrijf-strobed: nooit blind terugschrijven
+#define XHCI_PORTSC_LWS (1 << 16)
+// PP (bit 9) om een poort van stroom te voorzien
+#define XHCI_PORTSC_PP (1 << 9)
 
 typedef struct {
     uint32_t dCSWSignature;   // 0x53425355 ("USBS" little-endian)
@@ -709,6 +718,7 @@ void msd_read_sector(XHCIControllerSession *session, USBDevice* device,uint32_t 
 void* msd_load_file(XHCIControllerSession *session, USBDevice* device,fat32_file_entry* bestand);
 uint8_t xhci_check_for_new_devs();
 uint8_t xhci_custom_check(XHCIControllerSession *session);
+uint8_t poort_heeft_al_device(XHCIControllerSession *session, int pid);
 
 void xhci_debug(char* msg,...);
 #ifdef XHCI_DEBUG
