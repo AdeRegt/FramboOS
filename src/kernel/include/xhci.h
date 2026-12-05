@@ -688,7 +688,7 @@ void xhci_send_enable_slot(XHCIControllerSession *session, USBDevice* device);
 void xhci_thingdong(XHCIControllerSession *session, USBDevice* device, void* trb, int doorbell_index, int doorbell_value);
 void xhci_handle_command_completion_event(XHCIControllerSession *session, CommandCompletionEventTRB* cc_event);
 void* xhci_alloc_command_trb(XHCIControllerSession *session);
-void xhci_send_set_address(XHCIControllerSession *session, USBDevice* device);
+void xhci_send_set_address(XHCIControllerSession *session, USBDevice* device, uint8_t bsr);
 char* xhci_get_resultcode_string(uint8_t code);
 void xhci_send_request_device_descriptor(XHCIControllerSession *session, USBDevice* device);
 void* xhci_alloc_local_trb(XHCIControllerSession *session, USBDevice* device);

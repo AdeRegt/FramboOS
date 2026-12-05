@@ -23,8 +23,8 @@ void xhci_handle_command_completion_event(XHCIControllerSession *session, Comman
     {
         // Geen apparaat dat op deze completion wacht; zonder deze guard
         // volgt hier een NULL-deref. Diagnostiek: pointer + code printen.
-        printk("XHCI CCE: completion-event zonder wachtend device (TRB-ptr laag %x, code %d, slot %d) \n",
-            cc_event->DataBufferPointerLo, cc_event->CompletionCode, cc_event->SlotID);
+        printk("XHCI CCE: completion-event zonder wachtend device (TRB-ptr laag %x, code %d, slot %d, type %d, type %s) \n",
+            cc_event->DataBufferPointerLo, cc_event->CompletionCode, cc_event->SlotID, old_trb_type, xhci_trb_type_to_string(old_trb_type));
         return;
     }
     thisdevice->slot_id = cc_event->SlotID;
@@ -32,7 +32,7 @@ void xhci_handle_command_completion_event(XHCIControllerSession *session, Comman
         switch(old_trb_type){
             case XHCI_TRB_ENABLE_SLOT_COMMAND_TRB_TYPE: // Enable Slot Command TRB
                 printd("XHCI CCE: Enable Slot Command succesvol voltooid voor apparaat op poort %d, toegewezen Slot ID: %d\n", thisdevice->physical_port_id + 1, cc_event->SlotID);
-                xhci_send_set_address(session, thisdevice);
+                xhci_send_set_address(session, thisdevice, 0);
                 break;
             case XHCI_TRB_SET_ADDRESS_COMMAND_TRB_TYPE: // Address Device Command TRB
                 printd("XHCI CCE: Address Device Command succesvol voltooid voor apparaat op port %d .\n", thisdevice->physical_port_id + 1);

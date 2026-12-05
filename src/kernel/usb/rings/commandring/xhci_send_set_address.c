@@ -1,12 +1,12 @@
 #include "xhci.h"
 
-void xhci_send_set_address(XHCIControllerSession *session, USBDevice* device)
+void xhci_send_set_address(XHCIControllerSession *session, USBDevice* device, uint8_t bsr)
 {
     // Maak een Set Address Command TRB aan
     SetAddressCommandTRB* trb = (SetAddressCommandTRB*) xhci_alloc_command_trb(session);
     
     trb->CycleBit = XHCI_CRCS_DEFAULT_CYCLE_STATE; // Cycle Bit instellen
-    trb->BSR = 0; // Block Set Address Response
+    trb->BSR = bsr; // Block Set Address Response
     trb->TRBType = XHCI_TRB_SET_ADDRESS_COMMAND_TRB_TYPE; // Set Address Command TRB Type
     trb->SlotID = device->slot_id; // Slot ID van het apparaat inst
 
@@ -34,6 +34,11 @@ void xhci_send_set_address(XHCIControllerSession *session, USBDevice* device)
 	{
 		calculatedportspeed = 64;
 		namedportspeed = "full";
+		return;
+	}
+	else
+	{
+		printk("XHCI setup: portspeed is unknown %d \n",portspeed);
 		return;
 	}
 	printk("XHCI setup ring for port %d met portspeed %d en snelheid %s \n",device->physical_port_id,calculatedportspeed,namedportspeed);
