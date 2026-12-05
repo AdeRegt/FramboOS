@@ -114,6 +114,7 @@ void laad_geheugen(BootInfo *meme)
     // LAPIC MMIO: zit niet als bruikbaar geheugen in de memory map,
     // cache-disabled mappen anders werkt de APIC onbetrouwbaar
     define_linear_memory_block((void*)LAPIC_BASE, 1);
+    define_linear_memory_block((void*)IOAPIC_BASE, 1);
     // Framebuffer: cache-disabled mappen (WB op video geheugen is traag/corrupt)
     for(int i = 0 ; i < 16 ; i++){
         map_memory(master_page_table, (void*)((uint64_t)meme->graphics_info->BaseAddress + (i*PAGE_GAP_SIZE)), (void*)((uint64_t)meme->graphics_info->BaseAddress + (i*PAGE_GAP_SIZE)),0,1);

@@ -7,6 +7,8 @@ void reset_pic(){
     {
         printk("waarschuwing: PIC is nog ingeschakeld\n");
     }
+    outportb(PIC1_DATA, 0xFF);
+    outportb(PIC2_DATA, 0xFF);
     if(check_apic())
     {
         enable_lapic();

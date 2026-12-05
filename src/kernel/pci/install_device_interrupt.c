@@ -1,7 +1,5 @@
 #include "pci.h"
 
-uint32_t intlist = 0x21;
-
 void install_device_interrupt(pci_class* device, void (*handler)())
 {
     // if(device->interrupt==PCI_NO_INTERRUPT)
@@ -17,6 +15,7 @@ void install_device_interrupt(pci_class* device, void (*handler)())
         int msi_cap = pci_find_capability(device, PCI_CAP_ID_MSI);
         if(msi_cap)
         {
+            uint32_t intlist = get_next_free_msi_int();
             printk("Interrupt using MSI at capability offset %x apicid %d at vector %x \n", msi_cap, get_lapic_id(), intlist);
             
             // Lees offset +0 (dword-aligned). 

@@ -1,3 +1,6 @@
+#ifndef GEHEUGEN_GUARD
+#define GEHEUGEN_GUARD
+
 #include "bootloader.h"
 #include "debugger.h"
 
@@ -57,6 +60,11 @@
 
 #define LAPIC_TIMER_VECTOR 0x20
 
+#define IOAPIC_BASE 0xFEC00000
+#define IOAPIC_IOREGSEL 0x00 
+#define IOAPIC_IOWIN 0x10 
+#define IOAPIC_REDIRECTION_TABLE 0x10
+#define IOAPIC_GSI_KEYBOARD 1
 
 #define SYSCALL_REG_STAR 0xC0000081
 #define SYSCALL_REG_LSTAR 0xC0000082
@@ -280,3 +288,5 @@ void* kalloc();
 int strlen(char* a);
 int strcmp(char* a,char* b);
 int atoi (char  *str);
+void set_ioapic_route(int n, unsigned char vector);
+#endif

@@ -2,6 +2,7 @@
 #include "beeldscherm.h"
 #include "pci.h"
 #include "bestandensysteem.h"
+#include "ps2.h"
 
 
 void kernel_main(BootInfo *bootinfo)
@@ -22,6 +23,10 @@ void kernel_main(BootInfo *bootinfo)
     //
     // Syscall instructie aanmelden
     enable_syscall();
+    
+    //
+    // Enable keyboard
+    init_ps2();
 
     //
     // PCI apparaten initialiseren
